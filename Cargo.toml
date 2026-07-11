@@ -11,6 +11,9 @@ readme = "README.md"
 keywords = ["p2p", "decentralized", "quantum-safe", "post-quantum", "protocol"]
 categories = ["network-programming", "cryptography"]
 rust-version = "1.75"
+# The `fuzz/` crate is a `[workspace]`-isolated cargo-fuzz harness, not part
+# of the published library — keep it out of the packaged crate.
+exclude = ["/fuzz"]
 
 [lib]
 name = "ant_protocol"

@@ -1,0 +1,51 @@
+# cargo-fuzz harness for ant-protocol's untrusted-input decode paths.
+#
+# This crate is deliberately `[workspace]`-isolated (see the [workspace]
+# table below) so `cargo build` / `cargo test` at the crate root never try
+# to compile the fuzz targets, which require a nightly toolchain and
+# libFuzzer. Build/run it explicitly with `cargo fuzz`:
+#
+#   cargo install cargo-fuzz
+#   cargo +nightly fuzz build
+#   cargo +nightly fuzz run fuzz_chunk_decode
+#   cargo +nightly fuzz run fuzz_payment_proof
+#
+# See README.md in this directory for corpus seeding and CI details.
+
+[package]
+name = "ant-protocol-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.ant-protocol]
+path = ".."
+
+# Isolate from any parent build graph.
+[workspace]
+members = ["."]
+
+# Silence the "profile ignored in non-root manifest" churn and keep fuzz
+# builds optimized with debug assertions (libFuzzer wants both).
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "fuzz_chunk_decode"
+path = "fuzz_targets/fuzz_chunk_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_payment_proof"
+path = "fuzz_targets/fuzz_payment_proof.rs"
+test = false
+doc = false
+bench = false

@@ -108,3 +108,28 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Verify the crate is publishable
         run: cargo publish --dry-run
+
+  fuzz-smoke:
+    name: Fuzz smoke (non-blocking)
+    runs-on: ubuntu-latest
+    # Bounded, best-effort coverage-guided smoke run of the ant-protocol
+    # decode targets. Marked continue-on-error so a stochastic fuzz finding
+    # surfaces (annotated) without gating merges; promote to a required
+    # check or a longer scheduled run once the corpus matures.
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly (cargo-fuzz needs the sanitizer runtime)
+        uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "fuzz"
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Build fuzz targets
+        run: cargo fuzz build
+      - name: Smoke-run fuzz_chunk_decode (<= 60s)
+        run: cargo fuzz run fuzz_chunk_decode -- -runs=100000 -max_total_time=60
+      - name: Smoke-run fuzz_payment_proof (<= 60s)
+        run: cargo fuzz run fuzz_payment_proof -- -runs=100000 -max_total_time=60

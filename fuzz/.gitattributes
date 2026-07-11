@@ -1,0 +1,3 @@
+# Fuzz corpus seeds are raw input bytes: never apply EOL conversion, and
+# treat as binary so patches carry exact bytes (base85), not mangled text.
+corpus/** binary

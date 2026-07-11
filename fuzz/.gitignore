@@ -1,0 +1,10 @@
+# cargo-fuzz build output and crash reproducers (regenerated locally / in CI).
+/target/
+/artifacts/
+/coverage/
+# Cargo.lock for the isolated fuzz crate is not pinned in-repo.
+/Cargo.lock
+
+# NOTE: corpus/ is intentionally NOT ignored — the checked-in seed inputs
+# under corpus/<target>/ bootstrap coverage. libFuzzer appends discovered
+# inputs there at runtime; commit only meaningful new seeds.
