@@ -1,0 +1,84 @@
+# cargo-deny configuration for ant-protocol.
+#
+# ant-protocol is the wire-contract crate and the single version-pin for
+# evmlib / saorsa-core / saorsa-pqc, so it is the right place to start a
+# supply-chain gate: everything ant-client and ant-node link transits this
+# crate's dependency graph.
+#
+# License policy:
+#   - ant-protocol itself is `MIT OR Apache-2.0`.
+#   - Its dependency graph hard-requires two copyleft crates that ARE allowed
+#     deliberately: saorsa-core (AGPL-3.0) and evmlib (GPL-3.0). Both are
+#     first-party WithAutonomi crates; their copyleft terms are accepted here.
+#   - The remaining allow-list is the permissive OSS set actually present in
+#     the tree (scoped with `cargo deny list`), so a newly-introduced license
+#     fails the gate and gets a deliberate review.
+#
+# Source policy: crates.io only; no git or alternate-registry sources.
+#
+# Advisory policy: advisories are NOT part of the per-PR CI gate (the
+# cargo-deny job runs `check bans licenses sources`). They overlap the
+# existing scheduled `cargo audit` (`security` job) and would otherwise turn a
+# green PR red the day a new RUSTSEC lands against an unrelated transitive dep.
+# The [advisories] policy below keeps a manual/scheduled
+# `cargo deny check advisories` honest.
+
+[graph]
+targets = [
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "x86_64-apple-darwin" },
+    { triple = "x86_64-pc-windows-msvc" },
+    { triple = "aarch64-unknown-linux-gnu" },
+    { triple = "aarch64-apple-darwin" },
+]
+
+[licenses]
+# Scoped to the licenses actually present in ant-protocol's dependency tree
+# (`cargo deny list`). Copyleft AGPL-3.0 (saorsa-core) and GPL-3.0 (evmlib)
+# are allowed deliberately; the rest is the standard permissive set. ring and
+# aws-lc-sys publish valid SPDX `license` fields, so no `[[licenses.clarify]]`
+# override is required.
+allow = [
+    "AGPL-3.0",
+    "GPL-3.0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[bans]
+# Duplicate versions are surfaced but not denied — the crypto/EVM stacks carry
+# known unavoidable transitive duplicates (windows-sys, hashbrown, ...).
+# Tighten to "deny" once the tree is de-duplicated.
+multiple-versions = "warn"
+wildcards = "warn"
+highlight = "all"
+
+[advisories]
+db-urls = ["https://github.com/rustsec/advisory-db"]
+yanked = "deny"
+# Reasoned ignores for the unmaintained NOTICES actually present in the graph
+# (verified against this tree). Each is an unmaintained crate, not a
+# vulnerability, and NOT gated per-PR (see header) — kept honest for a
+# manual/scheduled `cargo deny check advisories`.
+ignore = [
+    { id = "RUSTSEC-2024-0436", reason = "paste: unmaintained proc-macro build helper pulled via the alloy stack (evmlib). Build-time only, no runtime surface, no known vulnerability." },
+    { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2: unmaintained, build-time only, pulled by alloy-sol-macro (evmlib's Solidity bindings). Not linked into any runtime artifact." },
+    { id = "RUSTSEC-2025-0134", reason = "rustls-pemfile: unmaintained (folded into rustls-pki-types upstream); pulled via the rustls/TLS stack. Unmaintained status only, no vulnerability." },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -108,3 +108,19 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Verify the crate is publishable
         run: cargo publish --dry-run
+
+  cargo-deny:
+    name: Supply-chain (cargo-deny)
+    runs-on: ubuntu-latest
+    # Additive to the `security` (cargo-audit) job above: cargo-deny adds
+    # license-policy enforcement, duplicate-version visibility, and
+    # source-pinning that advisory scanning cannot provide. Config: deny.toml.
+    # Advisories are intentionally NOT gated here — they overlap the scheduled
+    # cargo-audit `security` job and would red a PR the day an unrelated
+    # RUSTSEC lands, so this runs bans + licenses + sources only.
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo-deny check (bans, licenses, sources)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check bans licenses sources
