@@ -50,6 +50,15 @@ url = "2"
 xor_name = "5"
 serial_test = "3"
 tokio = { version = "1.35", features = ["full"] }
+# Property-based wire-roundtrip tests (tests/wire_roundtrip.rs).
+proptest = "1.11"
+# Encode/decode throughput bench (benches/chunk_wire.rs).
+criterion = "0.5"
+
+# Criterion benches use their own harness, not libtest.
+[[bench]]
+name = "chunk_wire"
+harness = false
 
 [features]
 # Default: logging enabled so downstream tests and dev builds emit diagnostics.
